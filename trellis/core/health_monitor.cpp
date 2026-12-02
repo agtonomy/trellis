@@ -116,7 +116,9 @@ void HealthMonitor::WatchdogExpired(const std::string& name, const time::TimePoi
       auto& history = health_data_.at(name).history_;
       trellis::core::HealthStatus* new_status = history.Add();
       new_status->set_health_state(trellis::core::HealthState::HEALTH_STATE_LOST);
-      *new_status->mutable_timestamp() = trellis::core::time::TimePointToTimestamp(now);
+      // System time, like every other entry in this history (see Health::Update).
+      *new_status->mutable_timestamp() =
+          trellis::core::time::SystemTimePointToTimestamp(trellis::core::time::TimePointToSystemTime(now));
       should_callback = true;
     }
   }
