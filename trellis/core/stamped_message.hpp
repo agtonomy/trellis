@@ -76,7 +76,9 @@ struct StampedMessage {
 template <typename MSG_T>
 struct OwningStampedMessage {
   time::TimePoint timestamp = {};
-  MSG_T message = {};
+  // No default member initializer: clang instantiates it whenever something asks whether this type is
+  // default-constructible, such as std::optional, and fails for a MSG_T without a default constructor.
+  MSG_T message;
 };
 
 }  // namespace trellis::core
