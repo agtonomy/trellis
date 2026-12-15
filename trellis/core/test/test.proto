@@ -14,6 +14,21 @@ message TestTwo {
   string bar = 2;
 }
 
+// Every shape a field can take, for tests that render a message field by field rather
+// than reading a known one: a repeated scalar, a repeated message, and the singular
+// nested message and enum that have to keep rendering the way they always did.
+message TestFieldShapes {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_SECOND = 1;
+  }
+
+  repeated int64 ints = 1;
+  repeated Test tests = 2;
+  Kind kind = 3;
+  Test nested = 4;
+}
+
 service TestService {
   rpc DoStuff(Test) returns (TestTwo);
 }

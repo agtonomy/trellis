@@ -1,7 +1,23 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
 filegroup(
     name = "tools",
     srcs = [
         "//trellis/tools/trellis-cli",
     ],
     visibility = ["//visibility:public"],
+)
+
+# The JSON `topic echo` prints and a trellis-tui Watch shows. Protobuf and nothing else, so
+# the TUI's widgets can depend on it without linking the middleware.
+cc_library(
+    name = "message_json",
+    srcs = ["message_json.cpp"],
+    hdrs = ["message_json.hpp"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_google_absl//absl/status:statusor",
+        "@com_google_protobuf//:protobuf",
+        "@fmt",
+    ],
 )

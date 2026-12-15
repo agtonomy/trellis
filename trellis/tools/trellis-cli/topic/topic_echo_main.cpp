@@ -15,12 +15,12 @@
  *
  */
 
-#include <google/protobuf/util/json_util.h>
-
 #include <cxxopts.hpp>
 #include <nlohmann/json.hpp>
+#include <utility>
 
 #include "trellis/core/node.hpp"
+#include "trellis/tools/message_json.hpp"
 #include "trellis/tools/trellis-cli/constants.hpp"
 
 namespace trellis {
@@ -82,18 +82,11 @@ int topic_echo_main(int argc, char* argv[]) {
           ++count;
 
           // convert to JSON and print
-          std::string json_raw;
-          google::protobuf::util::JsonPrintOptions json_options;
-          json_options.add_whitespace = add_whitespace;
-          json_options.always_print_fields_with_no_presence = true;
-          json_options.always_print_enums_as_ints = false;
-          json_options.preserve_proto_field_names = false;
-          auto status = google::protobuf::util::MessageToJsonString(*msg, &json_raw, json_options);
-          if (!status.ok()) {
-            std::ostringstream ss;
-            ss << status;
-            throw std::runtime_error(ss.str());
+          absl::StatusOr<std::string> json = ToJson(*msg, EchoOptions(add_whitespace));
+          if (!json.ok()) {
+            throw std::runtime_error(std::string(json.status().message()));
           }
+          std::string json_raw = *std::move(json);
 
           if (timestamp) {
             nlohmann::json json_obj = nlohmann::json::parse(json_raw);

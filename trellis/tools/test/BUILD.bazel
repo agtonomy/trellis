@@ -1,0 +1,13 @@
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+cc_test(
+    name = "message_json_test",
+    size = "small",
+    srcs = ["message_json_test.cpp"],
+    deps = [
+        "//trellis/core/test:test_proto",
+        "//trellis/tools:message_json",
+        "@com_google_googletest//:gtest_main",
+        "@com_google_protobuf//:protobuf",
+    ],
+)
